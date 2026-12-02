@@ -1,7 +1,7 @@
 version: 2.1
 
 orbs:
-  codacy: codacy/base@13.0.1
+  codacy: codacy/base@13.7.2
 
 references:
   circleci_job: &circleci_job
@@ -365,6 +365,7 @@ jobs:
           command: |
             ARCH="arm" graalvm/build-deps.sh
             export PATH=$HOME/.musl/arm-linux-musleabi-native/bin:$PATH
+            graalvm/install-native-image.sh
             sbt "assembly;nativeImage"
             mkdir -p ~/workdir/tmp-artifacts
             mv target/native-image/codacy-coverage-reporter ~/workdir/tmp-artifacts/codacy-coverage-reporter-linux-arm
@@ -446,6 +447,7 @@ workflows:
           cmd: |
             graalvm/build-deps.sh
             export PATH=$HOME/.musl/x86_64-linux-musl-native/bin:$PATH
+            graalvm/install-native-image.sh
             sbt "assembly;nativeImage"
             mkdir -p ~/workdir/tmp-artifacts
             mv target/native-image/codacy-coverage-reporter ~/workdir/tmp-artifacts/codacy-coverage-reporter-linux
@@ -459,6 +461,7 @@ workflows:
           name: create_artifacts_for_osx
           openjdk_version: '11'
           cmd: |
+            graalvm/install-native-image.sh
             sbt nativeImage
             mkdir -p  ~/workdir/tmp-artifacts
             mv $HOME/workdir/target/native-image/codacy-coverage-reporter $HOME/workdir/tmp-artifacts/codacy-coverage-reporter-darwin
