@@ -18,10 +18,7 @@ trait CommitUUIDProvider {
   val name: String
 
   /** Default error message */
-  protected val commitNotFoundMessage = s"Can't find $name commit SHA-1 hash in the environment."
-
-  protected val commitNotValidMessage =
-    "Commit SHA-1 hash isn't valid. Make sure it consists of 40 hexadecimal characters."
+  protected val commitNotFoundMessage = s"Can't find $name commit SHA in the environment."
 
   /** Parses `environmentVariable` as a [[CommitUUID]], validates it and returns it, as a [[Right]].
     *
@@ -44,7 +41,7 @@ trait CommitUUIDProvider {
   def validateEnvironment(environment: Map[String, String]): Boolean
 
   /** Gets a **valid** commit UUID, as [[Right]], from the environment if one exists under the
-    * expected name and [[CommitUUID.isValid is valid]].
+    * expected name and is valid.
     * Otherwise, get an error message, as [[Left]], to present to the user.
     *
     * @param environment environment variables.
@@ -96,7 +93,7 @@ object CommitUUIDProvider extends LogSupport {
     getFromEnvironment(environment) match {
       case Left(msg) =>
         logger.info(msg)
-        logger.info("Trying to get commit SHA-1 hash from local Git directory")
+        logger.info("Trying to get commit SHA from local Git directory")
         getLatestFromGit()
       case uuid => uuid
     }
@@ -110,10 +107,10 @@ object CommitUUIDProvider extends LogSupport {
     val currentPath = new File(System.getProperty("user.dir"))
     new GitClient(currentPath).latestCommitInfo match {
       case Failure(e) =>
-        Left("Commit SHA-1 hash not provided and could not retrieve it from local Git directory")
+        Left("Commit SHA not provided and could not retrieve it from local Git directory")
       case Success(CommitInfo(uuid, authorName, authorEmail, date)) =>
         val info =
-          s"""Commit SHA-1 hash not provided, using latest commit of local Git directory:
+          s"""Commit SHA not provided, using latest commit of local Git directory:
             |$uuid $authorName <$authorEmail> $date""".stripMargin
 
         logger.info(info)
@@ -137,7 +134,7 @@ object CommitUUIDProvider extends LogSupport {
     }
 
     validUUID
-      .toRight("Can't find or validate commit SHA-1 hash from any supported CI/CD provider.")
+      .toRight("Can't find or validate commit SHA from any supported CI/CD provider.")
       .flatMap(identity)
   }
 }

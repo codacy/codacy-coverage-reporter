@@ -53,21 +53,14 @@ sealed trait CommitUUID extends Any {
 }
 
 object CommitUUID {
-  /* The number of characters in a commit UUID. */
-  val length: Int = 40
-
-  /* Regex to help detect a commit UUID. */
-  val regex: Regex = s"[0-9a-fA-F]{$length}".r
-
-  private def isValid(commitUUID: String): Boolean =
-    commitUUID.length == length && regex.findFirstIn(commitUUID).isDefined
+  private val regex: Regex = "[0-9a-fA-F]{40}|[0-9a-fA-F]{64}".r
 
   /** Either creates a [[CommitUUID]], if `commitUUID` is valid, or returns an error string, to display to the user. */
   def fromString(commitUUID: String): Either[String, CommitUUID] =
-    if (isValid(commitUUID)) {
+    if (regex.matches(commitUUID)) {
       Right(CommitUUIDImpl(commitUUID))
     } else {
-      Left("Commit SHA-1 hash isn't valid. Make sure it consists of 40 hexadecimal characters.")
+      Left("Commit SHA isn't valid. Make sure it is a full commit hash in hexadecimal characters.")
     }
 
   /** Commit UUID class that guarantees it contains a valid commit SHA, since it can only be instantiated via
